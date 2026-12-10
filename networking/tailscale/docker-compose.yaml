@@ -20,4 +20,4 @@ services:
       - homelab-proxy
 networks:
   homelab-proxy:
-    name: homelab-proxy
+    external: true

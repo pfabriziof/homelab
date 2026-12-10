@@ -8,6 +8,7 @@ help: ## Show help for each of the Makefile recipes.
 
 .PHONY: networking
 networking: ## Networking: Usage 'make networking ARGS="up -d"' or 'make networking ARGS="down"'
+	docker network inspect homelab-proxy >/dev/null 2>&1 || docker network create homelab-proxy
 	docker compose --env-file ./networking/.env -f ./networking/docker-compose.yaml ${ARGS}
 
 .PHONY: ci_cd
