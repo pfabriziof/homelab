@@ -6,10 +6,9 @@ help: ## Show available commands
 
 setup: ## Pre-create required directories and copy .example configs
 	tailscale set --accept-dns=false
-	cp -n networking/.env.example networking/.env || true
-	cp -n networking/coredns/Corefile.example networking/coredns/Corefile || true
-	cp -n monitoring/.env.example monitoring/.env || true
-	cp -n monitoring/komodo/config/core.config.toml.example monitoring/komodo/config/core.config.toml || true
+	cp --update=none networking/.env.example networking/.env || true
+	cp --update=none networking networking/coredns/Corefile.example networking/coredns/Corefile || true
+	cp --update=none networking ci_cd/komodo/config/core.config.toml.example monitoring/komodo/config/core.config.toml || true
 
 networking-up: ## Start networking stack (creates proxy network if missing)
 	docker network inspect homelab-proxy >/dev/null 2>&1 || docker network create homelab-proxy
