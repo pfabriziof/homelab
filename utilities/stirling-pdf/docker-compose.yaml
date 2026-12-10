@@ -1,5 +1,5 @@
 networks:
-  proxy-tier:
+  homelab-proxy:
     external: true
 services:
   stirling-pdf:
@@ -12,7 +12,7 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.stirling-pdf.rule=Host(`stirling-pdf.${MAIN_DOMAIN}`)"
       - "traefik.http.routers.stirling-pdf.entrypoints=websecure"
-      - "traefik.http.routers.stirling-pdf.tls.certresolver=mydnschallenge"
+      - "traefik.http.routers.stirling-pdf.tls.certresolver=myresolver"
       - "traefik.http.services.stirling-pdf.loadbalancer.server.port=8080"
     networks:
-      - proxy-tier
+      - homelab-proxy

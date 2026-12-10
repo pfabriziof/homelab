@@ -1,5 +1,5 @@
 networks:
-  proxy-tier:
+  homelab-proxy:
     external: true
 services:
   calibre-web:
@@ -20,8 +20,8 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.calibre.rule=Host(`calibre.${MAIN_DOMAIN}`)"
       - "traefik.http.routers.calibre.entrypoints=websecure"
-      - "traefik.http.routers.calibre.tls.certresolver=mydnschallenge"
+      - "traefik.http.routers.calibre.tls.certresolver=myresolver"
       - "traefik.http.services.calibre.loadbalancer.server.port=8083"
     restart: unless-stopped
     networks:
-      - proxy-tier
+      - homelab-proxy

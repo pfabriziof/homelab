@@ -40,13 +40,22 @@ Client (on Tailnet)
 
 ## Prerequisites
 
-- Docker & Docker Compose v2
-- A domain managed in **AWS Route 53**
+- Git, Docker & Docker Compose v2
+- A domain managed managed by you.
 - A **Tailscale** account and auth key
-- A `proxy-tier` Docker network created on the host:
+- A `homelab-proxy` Docker network created on the host:
   ```bash
-  docker network create proxy-tier
+  docker network create homelab-proxy
   ```
+## Installation
+For a clean installation of the project in a new server, follow these steps:
+
+1. Run the following command to pre-create the directory for the Komodo repository:
+```bash
+mkdir -p /etc/komodo/repos
+```
+2. Follow these [instructions](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys#set-up-deploy-keys) to setup a **GitHub deploy key**. (Be careful with using custom names for the ssh key, you'll need to add them to the .ssh config)
+3. Then run the `git clone` command on your repo.
 
 ## Configuration
 
@@ -64,10 +73,14 @@ cp monitoring/.env.example monitoring/.env
 | `MAIN_DOMAIN` | Your base domain (e.g. `home.example.com`) |
 | `TS_AUTHKEY` | Tailscale auth key |
 | `ADMIN_EMAIL` | Email for Let's Encrypt notifications |
-| `AWS_REGION` | AWS region of the Route 53 hosted zone |
-| `AWS_HOSTED_ZONE_ID` | Route 53 hosted zone ID |
-| `AWS_ACCESS_KEY_ID` | AWS access key with Route 53 permissions |
-| `AWS_SECRET_ACCESS_KEY` | Corresponding AWS secret key |
+
+Depending on your DNS challenge provider, follow these [instructions](https://go-acme.github.io/lego/dns/index.html) and include the required labels and environment variables for `traefik/docker-compose.yaml`.
+
+I'm currently using **porkbun** as the domain provider, so I actually needed to follow these steps:
+
+1. Create an API Key in Porkbun, custom, with `read` and `dns` access only. Limited to my domain `example.com` and my server public IP.
+2. Don't forget to enable API access on my `example.com` domain, under the "Details" panel.
+3. Create and store the `.env` variables: `PORKBUN_API_KEY` and `PORKBUN_SECRET_API_KEY`.
 
 ### `monitoring/.env`
 

@@ -1,5 +1,5 @@
 networks:
-  proxy-tier:
+  homelab-proxy:
     external: true
 services:
   grafana:
@@ -14,9 +14,9 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.grafana.rule=Host(`grafana.${MAIN_DOMAIN}`)"
       - "traefik.http.routers.grafana.entrypoints=websecure"
-      - "traefik.http.routers.grafana.tls.certresolver=mydnschallenge"
+      - "traefik.http.routers.grafana.tls.certresolver=myresolver"
       - "traefik.http.services.grafana.loadbalancer.server.port=3000"
     networks:
-      - proxy-tier
+      - homelab-proxy
 
 

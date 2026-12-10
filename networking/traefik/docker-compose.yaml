@@ -1,9 +1,6 @@
-networks:
-  proxy-tier:
-    external: true
 services:
   traefik:
-    image: traefik:v3.7.5
+    image: traefik:v3.8.1
     container_name: traefik
     depends_on: [tailscale]
     network_mode: "service:tailscale" # Traefik "lives" inside Tailscale
@@ -16,32 +13,33 @@ services:
       - "--global.checkNewVersion=true"
       - "--providers.docker=true"
       - "--providers.docker.exposedByDefault=false"
-      - "--providers.docker.network=proxy-tier"
+      - "--providers.docker.network=homelab-proxy"
       # Entrypoints
       - "--entrypoints.web.address=:80"
       - "--entrypoints.websecure.address=:443"
       - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
       - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
       - "--entrypoints.web.http.redirections.entrypoint.permanent=true"
-      # DNS Challenge (Let's Encrypt)
-      - "--certificatesresolvers.mydnschallenge.acme.dnschallenge=true"
-      - "--certificatesresolvers.mydnschallenge.acme.dnschallenge.provider=route53"
-      - "--certificatesresolvers.mydnschallenge.acme.email=${ADMIN_EMAIL}"
-      - "--certificatesresolvers.mydnschallenge.acme.storage=/letsencrypt/acme.json"
+      # Let's Encrypt Challenge
+      - "--certificatesresolvers.myresolver.acme.email=${ADMIN_EMAIL}"
+      - "--certificatesresolvers.myresolver.acme.storage=${LETSENCRYPT_ACME_PATH}"
+      ## DNS Challenge
+      - "--certificatesresolvers.myresolver.acme.dnsChallenge=true"
+      - "--certificatesresolvers.myresolver.acme.dnsChallenge.provider=porkbun"
+      # - "--certificatesresolvers.myresolver.acme.dnsChallenge"
+      # - "--certificatesresolvers.myresolver.acme.dnsChallenge"
     labels:
       - "komodo.skip=true"
       - "traefik.enable=true"
       - "traefik.http.routers.traefik.rule=Host(`traefik.${MAIN_DOMAIN}`)"
       - "traefik.http.routers.traefik.entrypoints=websecure"
       - "traefik.http.routers.traefik.service=api@internal"
-      - "traefik.http.routers.traefik.tls.certresolver=mydnschallenge"
+      - "traefik.http.routers.traefik.tls.certresolver=myresolver"
       - "traefik.http.services.traefik.loadbalancer.server.port=8080"
-      - "traefik.docker.network=proxy-tier"
+      - "traefik.docker.network=homelab-proxy"
     environment:
-      - "AWS_REGION=${AWS_REGION}"
-      - "AWS_HOSTED_ZONE_ID=${AWS_HOSTED_ZONE_ID}"
-      - "AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}"
-      - "AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}"
+      - "PORKBUN_API_KEY=${PORKBUN_API_KEY}"
+      - "PORKBUN_SECRET_API_KEY=${PORKBUN_SECRET_API_KEY}"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock
@@ -56,8 +54,11 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.whoami.rule=Host(`whoami.${MAIN_DOMAIN}`)"
       - "traefik.http.routers.whoami.entrypoints=websecure"
-      - "traefik.http.routers.whoami.tls.certresolver=mydnschallenge"
+      - "traefik.http.routers.whoami.tls.certresolver=myresolver"
       - "traefik.http.services.whoami.loadbalancer.server.port=80"
     networks:
-      - proxy-tier
+      - homelab-proxy
 
+networks:
+  homelab-proxy:
+    external: true
