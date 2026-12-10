@@ -5,7 +5,7 @@ help: ## Show available commands
 		awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
 setup: ## Pre-create required directories and copy .example configs
-	mkdir -p /etc/komodo/repos
+	tailscale set --accept-dns=false
 	cp -n networking/.env.example networking/.env || true
 	cp -n networking/coredns/Corefile.example networking/coredns/Corefile || true
 	cp -n monitoring/.env.example monitoring/.env || true
