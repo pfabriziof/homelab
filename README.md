@@ -40,9 +40,9 @@ Client (on Tailnet)
 
 ## Prerequisites
 
-- Git, Docker & Docker Compose v2
+- Git, Tailscale, Docker & Docker Compose v2 packages installed.
 - A domain managed managed by you.
-- A **Tailscale** account and auth key
+- A **Tailscale** account.
 
 ## Installation
 For a clean installation of the project in a new server, follow these steps:
@@ -54,13 +54,16 @@ mkdir -p /etc/komodo/repos
 2. Follow these [instructions](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys#set-up-deploy-keys) to setup a **GitHub deploy key**. (Be careful with using custom names for the ssh key, you'll need to add them to the .ssh config)
 3. Then run the `git clone` command on your repo.
 
+4. Run the `make setup` command, this will run some useful commands and copy `.example` files, you'll need then to fill the information on those.
+
 ## Configuration
 
-Each stack has its own `.env` file. Copy the examples and fill in the values:
+Each stack has its own `.env` and example files. Copy the examples and fill in the values:
 
 ```bash
 cp networking/.env.example networking/.env
 cp monitoring/.env.example monitoring/.env
+cp networking/coredns/Corefile.example networking/coredns/Corefile.example
 ```
 
 ### `networking/.env`
@@ -101,13 +104,10 @@ Copy `networking/coredns/Corefile.example` to `networking/coredns/Corefile` and 
 
 ## Usage
 
-A `Makefile` is provided for convenience:
+A `Makefile` is provided for convenience, explore the Makefile options for additional commands:
 
 ```bash
 make help          # List all available targets
-
-make networking ARGS="up -d"   # Start networking stack
-make monitoring ARGS="up -d"   # Start monitoring stack
 
 make all-up        # Start all stacks
 make all-down      # Stop all stacks

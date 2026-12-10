@@ -1,30 +1,29 @@
-# Default variables
-FOO := foo
+.PHONY: help setup networking-up networking-down ci_cd-up ci_cd-down all-up all-down
 
-.PHONY: help
-help: ## Show help for each of the Makefile recipes.
+help: ## Show available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: networking
-networking: ## Networking: Usage 'make networking ARGS="up -d"' or 'make networking ARGS="down"'
+setup: ## Pre-create required directories and copy .example configs
+	mkdir -p /etc/komodo/repos
+	cp -n networking/.env.example networking/.env || true
+	cp -n networking/coredns/Corefile.example networking/coredns/Corefile || true
+	cp -n monitoring/.env.example monitoring/.env || true
+	cp -n monitoring/komodo/config/core.config.toml.example monitoring/komodo/config/core.config.toml || true
+
+networking-up: ## Start networking stack (creates proxy network if missing)
 	docker network inspect homelab-proxy >/dev/null 2>&1 || docker network create homelab-proxy
-	docker compose --env-file ./networking/.env -f ./networking/docker-compose.yaml ${ARGS}
+	docker compose --env-file ./networking/.env -f ./networking/docker-compose.yaml up -d
 
-.PHONY: ci_cd
-ci_cd: ## CI/CD: Usage 'make ci_cd ARGS="up -d"' or 'make ci_cd ARGS="down"'
-	docker compose --env-file ./ci_cd/.env -f ./ci_cd/docker-compose.yaml ${ARGS}
+networking-down: ## Stop networking stack
+	docker compose --env-file ./networking/.env -f ./networking/docker-compose.yaml down
 
-.PHONY: all-up
-all-up: ## Start both networking and ci_cd services
-	make networking ARGS="up -d"
-	make ci_cd ARGS="up -d"
+ci_cd-up: ## Start CI/CD (monitoring/Komodo) stack
+	docker compose --env-file ./ci_cd/.env -f ./ci_cd/docker-compose.yaml up -d
 
-.PHONY: all-down
-all-down: ## Stop both networking and ci_cd services
-	make networking ARGS="down"
-	make ci_cd ARGS="down"
+ci_cd-down: ## Stop CI/CD (monitoring/Komodo) stack
+	docker compose --env-file ./ci_cd/.env -f ./ci_cd/docker-compose.yaml down
 
-.PHONE: budget
-budget: ## Calculate your monthly budget with 50-30-20 rule. Usage: ARGS="--help", ARGS="-o"
-	./ci_cd/finances_budgeting.sh ${ARGS}
+all-up: networking-up ci_cd-up ## Start all core stacks
+
+all-down: ci_cd-down networking-down ## Stop all core stacks
