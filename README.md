@@ -43,10 +43,7 @@ Client (on Tailnet)
 - Git, Docker & Docker Compose v2
 - A domain managed managed by you.
 - A **Tailscale** account and auth key
-- A `homelab-proxy` Docker network created on the host:
-  ```bash
-  docker network create homelab-proxy
-  ```
+
 ## Installation
 For a clean installation of the project in a new server, follow these steps:
 

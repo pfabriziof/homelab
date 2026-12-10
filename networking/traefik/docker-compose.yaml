@@ -26,8 +26,7 @@ services:
       ## DNS Challenge
       - "--certificatesresolvers.myresolver.acme.dnsChallenge=true"
       - "--certificatesresolvers.myresolver.acme.dnsChallenge.provider=porkbun"
-      # - "--certificatesresolvers.myresolver.acme.dnsChallenge"
-      # - "--certificatesresolvers.myresolver.acme.dnsChallenge"
+      - "--certificatesresolvers.myresolver.acme.dnschallenge.resolvers=1.1.1.1:53,8.8.8.8:53"
     labels:
       - "komodo.skip=true"
       - "traefik.enable=true"
